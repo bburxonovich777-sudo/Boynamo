@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VAYNK — AI Mashina & Avto Bozor</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --card-2: #1c2331;
+      --accent: #00e5ff;
+      --accent-2: #7c4dff;
+      --gold: #ffb300;
+      --danger: #ff4757;
+      --success: #2ed573;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      color: #07090e;
+      font-size: 18px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vip-badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .vip-badge.active {
+      background: rgba(255, 179, 0, 0.15);
+      color: var(--gold);
+      border-color: rgba(255, 179, 0, 0.35);
+    }
+
+    .vip-badge.free {
+      background: rgba(255, 71, 87, 0.15);
+      color: #ff7b86;
+      border-color: rgba(255, 71, 87, 0.35);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #00a8ff);
+      color: #061018;
+    }
+
+    .btn-purple {
+      background: linear-gradient(135deg, var(--accent-2), #5352ed);
+      color: #fff;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd32a, #ff9f1a);
+      color: #1a1200;
+    }
+
+    .btn-ghost {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(255, 71, 87, 0.16);
+      color: #ff6b78;
+      border: 1px solid rgba(255, 71, 87, 0.35);
+    }
+
+    .btn-success {
+      background: rgba(46, 213, 115, 0.16);
+      color: #55efc4;
+      border: 1px solid rgba(46, 213, 115, 0.35);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 9px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    /* Form inputs */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Pills & Tabs */
+    .pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      color: #061018;
+      border-color: var(--accent);
+    }
+
+    /* Car cards */
+    .car-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .car-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .car-img-box {
+      height: 170px;
+      background: linear-gradient(135deg, #1a2234, #0f141f);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .car-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .car-emoji {
+      font-size: 56px;
+    }
+
+    .tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .tag.sale {
+      background: rgba(0, 229, 255, 0.2);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+    }
+
+    .tag.rent {
+      background: rgba(124, 77, 255, 0.25);
+      color: #c7b2ff;
+      border: 1px solid rgba(124, 77, 255, 0.45);
+    }
+
+    .car-body {
+      padding: 14px;
+    }
+
+    .car-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .car-model {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .car-price {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .seller-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--card-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    /* AI Scan box */
+    .scan-box {
+      border: 2px dashed rgba(0, 229, 255, 0.35);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: center;
+      background: rgba(0, 229, 255, 0.04);
+      margin-bottom: 14px;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      margin: 10px auto;
+      display: none;
+    }
+
+    /* Chat */
+    .chat-list {
+      max-height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0;
+      padding: 10px;
+      background: var(--card-2);
+      border-radius: 12px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .msg.me {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #061018;
+      font-weight: 600;
+    }
+
+    .msg.them {
+      align-self: flex-start;
+      background: #273146;
+      color: var(--text);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.95);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .list-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">V</div>
+      <div>
+        <div class="brand-title">VAYNK AI</div>
+        <div class="brand-sub" id="headerUserText">Kirish kutilmoqda</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="vip-badge free" id="vipStatusBadge" onclick="openPaywall()">FREE</span>
+      <button class="btn btn-ghost btn-sm" onclick="openAdminLogin()">Admin</button>
+    </div>
+  </header>
+
+  <!-- REGISTRATION SCREEN (Shown if not registered) -->
+  <section class="container" id="authSection">
+    <div class="card">
+      <div class="card-title">🚗 VAYNK ilovasiga ro'yxatdan o'tish</div>
+      <p class="muted" style="margin-bottom: 14px;">
+        Mashinani rasmga olib modelini aniqlang, sotuv va ijaradagi narxlarni solishtiring, sotuvchilar bilan bog'laning. Davom etish uchun ro'yxatdan o'ting.
+      </p>
+      <form id="registerForm">
+        <div class="form-group">
+          <label>Ismingiz *</label>
+          <input type="text" id="regName" placeholder="Masalan: Bekhruz" required />
+        </div>
+        <div class="form-group">
+          <label>Telefon raqam *</label>
+          <input type="tel" id="regPhone" placeholder="+998 90 123 45 67" required />
+        </div>
+        <div class="form-group">
+          <label>Email manzil *</label>
+          <input type="email" id="regEmail" placeholder="name@example.com" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Ro'yxatdan o'tish va kirish</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <main class="container hidden" id="appSection">
+
+    <!-- TAB 1: AI SCANNER (GTA 6 Style) -->
+    <div id="tab-scan">
+      <div class="card">
+        <div class="card-title">📸 AI Kamera — Mashinani aniqlash</div>
+        <p class="muted" style="margin-bottom: 12px;">
+          Ko'chada yoqib qolgan mashinani suratga oling yoki modelini tanlang — ilova shu modeldagi sotuv va ijara narxlarini solishtirib beradi.
+        </p>
+
+        <div class="scan-box">
+          <div style="font-size: 36px; margin-bottom: 6px;">📷🤖</div>
+          <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px;">Mashina rasmini yuklang yoki kamera bilan oling</div>
+          <input type="file" id="scanFileInput" accept="image/*" capture="environment" style="display: none;" onchange="handleScanImage(event)" />
+          <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm" onclick="document.getElementById('scanFileInput').click()">📁 Rasm tanlash / Kamera</button>
+            <select id="manualModelSelect" style="width: auto; padding: 7px 10px; font-size: 12px;">
+              <option value="Chevrolet Cobalt">Chevrolet Cobalt</option>
+              <option value="Chevrolet Gentra">Chevrolet Gentra</option>
+              <option value="Chevrolet Malibu">Chevrolet Malibu</option>
+              <option value="BMW M5">BMW M5</option>
+              <option value="Mercedes-Benz G63">Mercedes-Benz G63</option>
+              <option value="Toyota Camry">Toyota Camry</option>
+            </select>
+            <button class="btn btn-purple btn-sm" onclick="runAiScan()">🔍 AI Aniqlash</button>
+          </div>
+          <img id="scanPreview" class="preview-img" alt="Preview" />
+        </div>
+
+        <div id="scanResultBox" class="hidden"></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: MARKETPLACE (SALE & RENT) -->
+    <div id="tab-market" class="hidden">
+      <div class="pills">
+        <div class="pill active" onclick="setMarketFilter('all', this)">Barchasi</div>
+        <div class="pill" onclick="setMarketFilter('sale', this)">💰 Sotuvda</div>
+        <div class="pill" onclick="setMarketFilter('rent', this)">🔑 Ijaraga</div>
+      </div>
+      <div class="form-group">
+        <input type="text" id="searchCarInput" placeholder="Model bo'yicha qidirish (masalan: Cobalt, BMW)..." oninput="renderCars()" />
+      </div>
+      <div class="car-grid" id="carsList"></div>
+    </div>
+
+    <!-- TAB 3: ADD CAR LISTING -->
+    <div id="tab-add" class="hidden">
+      <div class="card">
+        <div class="card-title">➕ Mashinani sotuvga yoki ijaraga qo'yish</div>
+        <form id="addCarForm">
+          <div class="form-group">
+            <label>Turini tanlang</label>
+            <select id="newCarType">
+              <option value="sale">Sotuvga</option>
+              <option value="rent">Ijaraga (kunlik)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Mashina modeli *</label>
+            <input type="text" id="newCarModel" placeholder="Masalan: Chevrolet Cobalt 2024" required />
+          </div>
+          <div class="form-group">
+            <label>Narxi *</label>
+            <input type="text" id="newCarPrice" placeholder="Masalan: $12,800 yoki 450,000 so'm / kun" required />
+          </div>
+          <div class="form-group">
+            <label>Rasm tanlash (ixtiyoriy)</label>
+            <input type="file" id="newCarPhoto" accept="image/*" />
+          </div>
+          <div class="form-group">
+            <label>Ma'lumot / Tavsif *</label>
+            <textarea id="newCarDesc" rows="3" placeholder="Probeg, kraska, konditsioner, sharoitlari..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">E'lonni joylash</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 4: PROFILE & SUBSCRIPTION -->
+    <div id="tab-profile" class="hidden">
+      <div class="card" id="profileCard"></div>
+      <div class="card">
+        <div class="card-title">💎 Pullik obuna holati</div>
+        <p class="muted" id="subDescText" style="margin-bottom: 12px;"></p>
+        <button class="btn btn-gold" style="width: 100%;" onclick="openPaywall()">Obunani faollashtirish / Tariflar</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav hidden" id="bottomNav">
+    <button class="nav-btn active" data-tab="scan" onclick="switchTab('scan', this)">
+      <span>📸</span>
+      <span>AI Skaner</span>
+    </button>
+    <button class="nav-btn" data-tab="market" onclick="switchTab('market', this)">
+      <span>🚘</span>
+      <span>Bozor</span>
+    </button>
+    <button class="nav-btn" data-tab="add" onclick="switchTab('add', this)">
+      <span>➕</span>
+      <span>Qo'shish</span>
+    </button>
+    <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">
+      <span>👤</span>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <!-- PAYWALL MODAL -->
+  <div class="modal-backdrop" id="paywallModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="card-title" style="margin:0;">💎 Pullik kirish (VIP Tarif)</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('paywallModal')">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom: 14px;">
+        Ilovadan to'liq foydalanish (cheksiz AI aniqlash, sotuvchilar bilan chat va e'lon qo'shish) pullik.
+      </p>
+      <div class="stat-box" style="margin-bottom: 14px;">
+        <div style="font-size: 13px; color: var(--muted);">Oylik VIP obuna narxi:</div>
+        <div class="stat-num" id="subPriceDisplay">29,000 so'm / oy</div>
+      </div>
+      <div class="form-group">
+        <label>To'lov izohi yoki chek raqami</label>
+        <input type="text" id="payNoteInput" placeholder="Masalan: Uzum / Click orqali o'tkazdim" />
+      </div>
+      <button class="btn btn-gold" style="width: 100%; margin-bottom: 8px;" onclick="requestPaidAccess()">To'lov so'rovini yuborish</button>
+      <p class="muted" style="font-size: 11px; text-align: center;">
+        Admin tasdiqlagach yoki Admin Paneldan VIP yoqilgach pullik kirish ochiladi.
+      </p>
+    </div>
+  </div>
+
+  <!-- CHAT MODAL -->
+  <div class="modal-backdrop" id="chatModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <div class="card-title" id="chatTitle" style="margin:0;">Sotuvchi bilan chat</div>
+          <div class="muted" id="chatSub" style="font-size:12px;"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('chatModal')">✕</button>
+      </div>
+      <div class="chat-list" id="chatMessages"></div>
+      <form onsubmit="sendChatMessage(event)" style="display:flex; gap:8px;">
+        <input type="text" id="chatInput" placeholder="Xabar yozing..." required />
+        <button type="submit" class="btn btn-primary btn-sm">Yuborish</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div class="modal-backdrop" id="adminLoginModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="card-title" style="margin:0;">🛡️ Admin Panelga kirish</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('adminLoginModal')">✕</button>
+      </div>
+      <div class="form-group">
+        <label>Admin paroli</label>
+        <input type="password" id="adminPassInput" placeholder="Parolni kiriting (standart: admin123)" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="verifyAdmin()">Kirish</button>
+    </div>
+  </div>
+
+  <!-- FULL ADMIN PANEL MODAL -->
+  <div class="modal-backdrop" id="adminPanelModal">
+    <div class="modal" style="max-width: 640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <div class="card-title" style="margin:0;">⚙️ VAYNK To'liq Admin Panel</div>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('adminPanelModal')">✕</button>
+      </div>
+
+      <div class="stats-grid" id="adminStatsGrid"></div>
+
+      <div class="pills">
+        <div class="pill active" onclick="switchAdminTab('users', this)">👥 Foydalanuvchilar</div>
+        <div class="pill" onclick="switchAdminTab('cars', this)">🚘 E'lonlar</div>
+        <div class="pill" onclick="switchAdminTab('settings', this)">🔧 Sozlamalar</div>
+      </div>
+
+      <!-- Admin Users Tab -->
+      <div id="admin-tab-users"></div>
+
+      <!-- Admin Cars Tab -->
+      <div id="admin-tab-cars" class="hidden">
+        <div class="card" style="background: var(--card-2); margin-bottom: 12px;">
+          <div style="font-weight:800; margin-bottom:8px; font-size:14px;">+ Yangi mashina qo'shish (Admin)</div>
+          <div class="form-group">
+            <input type="text" id="admCarModel" placeholder="Model (masalan: Chevrolet Cobalt)" />
+          </div>
+          <div class="form-group">
+            <select id="admCarType">
+              <option value="sale">Sotuvga</option>
+              <option value="rent">Ijaraga</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <input type="text" id="admCarPrice" placeholder="Narx (masalan: $12,500 yoki 400,000 so'm/kun)" />
+          </div>
+          <div class="form-group">
+            <input type="text" id="admCarSeller" placeholder="Sotuvchi ismi (masalan: Sardor Avto)" />
+          </div>
+          <button class="btn btn-success btn-sm" onclick="adminAddCar()">E'lon qo'shish</button>
+        </div>
+        <div id="adminCarsList"></div>
+      </div>
+
+      <!-- Admin Settings Tab -->
+      <div id="admin-tab-settings" class="hidden">
+        <div class="form-group">
+          <label>Obuna narxi matni</label>
+          <input type="text" id="admPriceSetting" />
+        </div>
+        <div class="form-group">
+          <label>Yangi Admin paroli</label>
+          <input type="text" id="admPassSetting" />
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveAdminSettings()">Sozlamalarni saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Telegram WebApp init
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.expand();
+    }
+
+    const STORAGE_KEY = "VAYNK_APP_DB_V1";
+
+    const defaultDB = {
+      adminPass: "admin123",
+      subPrice: "29,000 so'm / oy",
+      currentUserId: null,
+      users: [
+        {
+          id: "u_demo_1",
+          name: "Jasur Avto",
+          phone: "+998 90 555 11 22",
+          email: "jasur@example.com",
+          isPaid: true,
+          blocked: false,
+          freeScansLeft: 1,
+          payRequested: false,
+          payNote: ""
+        }
+      ],
+      cars: [
+        {
+          id: "c_1",
+          model: "Chevrolet Cobalt",
+          type: "sale",
+          price: "$12,600",
+          sellerName: "Jasur Avto",
+          sellerPhone: "+998 90 555 11 22",
+          desc: "2024-yil, 18,000 km probeg, toza holatda, metan/benzin.",
+          photo: ""
+        },
+        {
+          id: "c_2",
+          model: "Chevrolet Cobalt",
+          type: "rent",
+          price: "380,000 so'm / kun",
+          sellerName: "Toshkent RentCar",
+          sellerPhone: "+998 93 777 88 99",
+          desc: "Kunlik ijaraga beriladi, konditsioner, sug'urta bor.",
+          photo: ""
+        },
+        {
+          id: "c_3",
+          model: "BMW M5",
+          type: "sale",
+          price: "$68,000",
+          sellerName: "Apex Motors",
+          sellerPhone: "+998 99 100 20 30",
+          desc: "Sport paket, ideal holat, hujjatlari tayyor.",
+          photo: ""
+        },
+        {
+          id: "c_4",
+          model: "Mercedes-Benz G63",
+          type: "rent",
+          price: "2,200,000 so'm / kun",
+          sellerName: "VIP Rent UZ",
+          sellerPhone: "+998 97 444 33 22",
+          desc: "To'y, kortej va VIP tadbirlar uchun ijaraga.",
+          photo: ""
+        }
+      ],
+      chats: {}
+    };
+
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultDB));
+        return structuredClone(defaultDB);
+      }
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return structuredClone(defaultDB);
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    let db = loadDB();
+    let marketFilter = "all";
+    let activeChatCarId = null;
+    let uploadedScanDataUrl = "";
+
+    function getCurrentUser() {
+      if (!db.currentUserId) return null;
+      return db.users.find(u => u.id === db.currentUserId) || null;
+    }
+
+    // Registration
+    document.getElementById("registerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      if (!name || !phone || !email) return;
+
+      let existing = db.users.find(u => u.phone === phone || u.email.toLowerCase() === email.toLowerCase());
+      if (existing) {
+        if (existing.blocked) {
+          alert("Sizning profilingiz bloklangan. Admin bilan bog'laning.");
+          return;
+        }
+        existing.name = name;
+        existing.phone = phone;
+        existing.email = email;
+        db.currentUserId = existing.id;
+      } else {
+        const newUser = {
+          id: "u_" + Date.now(),
+          name,
+          phone,
+          email,
+          isPaid: false, // Pullik tizim: boshida pullik emas (1 ta bepul test imkoniyati)
+          blocked: false,
+          freeScansLeft: 1,
+          payRequested: false,
+          payNote: ""
+        };
+        db.users.push(newUser);
+        db.currentUserId = newUser.id;
+      }
+      saveDB();
+      initUI();
+    });
+
+    function initUI() {
+      const user = getCurrentUser();
+      document.getElementById("subPriceDisplay").innerText = db.subPrice;
+
+      if (!user) {
+        document.getElementById("authSection").classList.remove("hidden");
+        document.getElementById("appSection").classList.add("hidden");
+        document.getElementById("bottomNav").classList.add("hidden");
+        document.getElementById("headerUserText").innerText = "Kirish kutilmoqda";
+        document.getElementById("vipStatusBadge").className = "vip-badge free";
+        document.getElementById("vipStatusBadge").innerText = "FREE";
+        return;
+      }
+
+      if (user.blocked) {
+        alert("Hisobingiz bloklangan.");
+        db.currentUserId = null;
+        saveDB();
+        initUI();
+        return;
+      }
+
+      document.getElementById("authSection").classList.add("hidden");
+      document.getElementById("appSection").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      document.getElementById("headerUserText").innerText = `${user.name} • ${user.phone}`;
+
+      const badge = document.getElementById("vipStatusBadge");
+      if (user.isPaid) {
+        badge.className = "vip-badge active";
+        badge.innerText = "VIP PULLIK";
+      } else {
+        badge.className = "vip-badge free";
+        badge.innerText = "PULLIK (NOFAOL)";
+      }
+
+      renderCars();
+      renderProfile();
+    }
+
+    function switchTab(tabName, btnEl) {
+      ["scan", "market", "add", "profile"].forEach(t => {
+        document.getElementById("tab-" + t).classList.add("hidden");
+      });
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function openPaywall() {
+      document.getElementById("subPriceDisplay").innerText = db.subPrice;
+      document.getElementById("paywallModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function requestPaidAccess() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const note = document.getElementById("payNoteInput").value.trim() || "To'lov so'rovi yuborildi";
+      user.payRequested = true;
+      user.payNote = note;
+      saveDB();
+      alert("To'lov so'rovingiz yuborildi! Admin panel orqali tasdiqlanishi mumkin.");
+      closeModal("paywallModal");
+      renderProfile();
+    }
+
+    function checkPaidAccess(consumeFreeScan = false) {
+      const user = getCurrentUser();
+      if (!user) return false;
+      if (user.isPaid) return true;
+
+      if (consumeFreeScan && user.freeScansLeft > 0) {
+        user.freeScansLeft -= 1;
+        saveDB();
+        alert("1 martalik bepul test imkoniyati ishlatildi. Keyingi foydalanish uchun pullik obuna kerak!");
+        return true;
+      }
+      openPaywall();
+      return false;
+    }
+
+    // AI Scan
+    function handleScanImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        uploadedScanDataUrl = ev.target.result;
+        const img = document.getElementById("scanPreview");
+        img.src = uploadedScanDataUrl;
+        img.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function runAiScan() {
+      if (!checkPaidAccess(true)) return;
+
+      const selectedModel = document.getElementById("manualModelSelect").value;
+      const matchedCars = db.cars.filter(c => c.model.toLowerCase().includes(selectedModel.toLowerCase()));
+
+      const box = document.getElementById("scanResultBox");
+      box.classList.remove("hidden");
+
+      let listHtml = matchedCars.length
+        ? matchedCars.map(c => `
+            <div class="list-row">
+              <div>
+                <strong>${c.model}</strong> (${c.type === "sale" ? "Sotuv" : "Ijara"})<br/>
+                <span class="muted">Sotuvchi: ${c.sellerName}</span>
+              </div>
+              <div style="text-align:right;">
+                <div style="color:var(--accent); font-weight:800;">${c.price}</div>
+                <button class="btn btn-primary btn-sm" style="margin-top:4px;" onclick="openChat('${c.id}')">Chat</button>
+              </div>
+            </div>
+          `).join("")
+        : `<p class="muted">Bu model bo'yicha hozircha e'lon topilmadi. "Qo'shish" bo'limida birinchi bo'lib qo'shing!</p>`;
+
+      box.innerHTML = `
+        <div class="card" style="background: var(--card-2); margin-top: 10px;">
+          <div style="font-weight:800; color:var(--accent); margin-bottom:6px;">🤖 AI Aniqladi: ${selectedModel}</div>
+          <p class="muted" style="margin-bottom:10px;">Shu modeldagi mavjud takliflar va narxlar:</p>
+          ${listHtml}
+        </div>
+      `;
+    }
+
+    // Marketplace
+    function setMarketFilter(type, el) {
+      marketFilter = type;
+      document.querySelectorAll("#tab-market .pill").forEach(p => p.classList.remove("active"));
+      if (el) el.classList.add("active");
+      renderCars();
+    }
+
+    function renderCars() {
+      const q = (document.getElementById("searchCarInput").value || "").toLowerCase().trim();
+      const list = document.getElementById("carsList");
+
+      const filtered = db.cars.filter(c => {
+        const matchType = marketFilter === "all" || c.type === marketFilter;
+        const matchQuery = !q || c.model.toLowerCase().includes(q) || c.sellerName.toLowerCase().includes(q);
+        return matchType && matchQuery;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="card"><p class="muted">Mos mashina topilmadi.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(car => `
+        <div class="car-card">
+          <div class="car-img-box">
+            <span class="tag ${car.type}">${car.type === "sale" ? "Sotuvda" : "Ijaraga"}</span>
+            ${car.photo ? `<img src="${car.photo}" alt="${car.model}" />` : `<span class="car-emoji">🚗</span>`}
+          </div>
+          <div class="car-body">
+            <div class="car-top">
+              <div class="car-model">${car.model}</div>
+              <div class="car-price">${car.price}</div>
+            </div>
+            <p class="muted" style="margin-top:6px;">${car.desc}</p>
+            <div class="seller-box">
+              <div>
+                <strong>👤 ${car.sellerName}</strong><br/>
+                <span class="muted">${car.sellerPhone}</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openChat('${car.id}')">💬 Yozish</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Add car listing
+    document.getElementById("addCarForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!checkPaidAccess(false)) return;
+
+      const user = getCurrentUser();
+      const type = document.getElementById("newCarType").value;
+      const model = document.getElementById("newCarModel").value.trim();
+      const price = document.getElementById("newCarPrice").value.trim();
+      const desc = document.getElementById("newCarDesc").value.trim();
+      const file = document.getElementById("newCarPhoto").files[0];
+
+      const finishAdd = (photoData) => {
+        db.cars.unshift({
+          id: "c_" + Date.now(),
+          model,
+          type,
+          price,
+          sellerName: user.name,
+          sellerPhone: user.phone,
+          desc,
+          photo: photoData || ""
+        });
+        saveDB();
+        document.getElementById("addCarForm").reset();
+        alert("E'lon muvaffaqiyatli qo'shildi!");
+        renderCars();
+        switchTab("market", document.querySelector('.nav-btn[data-tab="market"]'));
+      };
+
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = ev => finishAdd(ev.target.result);
+        reader.readAsDataURL(file);
+      } else {
+        finishAdd("");
+      }
+    });
+
+    // Chat
+    function openChat(carId) {
+      if (!checkPaidAccess(false)) return;
+      const car = db.cars.find(c => c.id === carId);
+      if (!car) return;
+
+      activeChatCarId = carId;
+      if (!db.chats[carId]) {
+        db.chats[carId] = [
+          { sender: "them", text: `Assalomu alaykum! ${car.model} (${car.price}) bo'yicha savollaringiz bormi?` }
+        ];
+        saveDB();
+      }
+
+      document.getElementById("chatTitle").innerText = car.sellerName;
+      document.getElementById("chatSub").innerText = `${car.model} • ${car.price}`;
+      renderChatMessages();
+      document.getElementById("chatModal").classList.add("open");
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById("chatMessages");
+      const msgs = db.chats[activeChatCarId] || [];
+      box.innerHTML = msgs.map(m => `<div class="msg ${m.sender}">${m.text}</div>`).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text || !activeChatCarId) return;
+
+      db.chats[activeChatCarId].push({ sender: "me", text });
+      saveDB();
+      input.value = "";
+      renderChatMessages();
+    }
+
+    // Profile
+    function renderProfile() {
+      const user = getCurrentUser();
+      if (!user) return;
+
+      document.getElementById("profileCard").innerHTML = `
+        <div class="card-title">👤 Profil ma'lumotlari</div>
+        <p class="muted"><strong>Ism:</strong> ${user.name}</p>
+        <p class="muted"><strong>Telefon:</strong> ${user.phone}</p>
+        <p class="muted"><strong>Email:</strong> ${user.email}</p>
+        <p class="muted"><strong>Status:</strong> ${user.isPaid ? "✅ Pullik VIP faol" : "❌ Bepul / To'lov kutilmoqda"}</p>
+        <button class="btn btn-ghost btn-sm" style="margin-top:12px;" onclick="logoutUser()">Chiqish</button>
+      `;
+
+      document.getElementById("subDescText").innerText = user.isPaid
+        ? "Sizda pullik VIP obuna faol. Barcha funksiyalar ochiq."
+        : `Tarif: ${db.subPrice}. Pullik obuna yoqilmaguncha qo'shimcha amallar cheklangan.`;
+    }
+
+    function logoutUser() {
+      db.currentUserId = null;
+      saveDB();
+      initUI();
+    }
+
+    // Admin Panel
+    function openAdminLogin() {
+      document.getElementById("adminPassInput").value = "";
+      document.getElementById("adminLoginModal").classList.add("open");
+    }
+
+    function verifyAdmin() {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass !== db.adminPass) {
+        alert("Parol noto'g'ri!");
+        return;
+      }
+      closeModal("adminLoginModal");
+      openAdminPanel();
+    }
+
+    function openAdminPanel() {
+      renderAdminStats();
+      renderAdminUsers();
+      renderAdminCars();
+      document.getElementById("admPriceSetting").value = db.subPrice;
+      document.getElementById("admPassSetting").value = db.adminPass;
+      document.getElementById("adminPanelModal").classList.add("open");
+    }
+
+    function switchAdminTab(tab, el) {
+      ["users", "cars", "settings"].forEach(t => {
+        document.getElementById("admin-tab-" + t).classList.add("hidden");
+      });
+      document.getElementById("admin-tab-" + tab).classList.remove("hidden");
+      document.querySelectorAll("#adminPanelModal .pill").forEach(p => p.classList.remove("active"));
+      if (el) el.classList.add("active");
+    }
+
+    function renderAdminStats() {
+      const paidCount = db.users.filter(u => u.isPaid).length;
+      document.getElementById("adminStatsGrid").innerHTML = `
+        <div class="stat-box"><div class="muted">Jami userlar</div><div class="stat-num">${db.users.length}</div></div>
+        <div class="stat-box"><div class="muted">Pullik (VIP) userlar</div><div class="stat-num">${paidCount}</div></div>
+        <div class="stat-box"><div class="muted">Mashina e'lonlari</div><div class="stat-num">${db.cars.length}</div></div>
+        <div class="stat-box"><div class="muted">Obuna narxi</div><div class="stat-num" style="font-size:15px;">${db.subPrice}</div></div>
+      `;
+    }
+
+    function renderAdminUsers() {
+      const container = document.getElementById("admin-tab-users");
+      if (!db.users.length) {
+        container.innerHTML = `<p class="muted">Hozircha foydalanuvchilar yo'q.</p>`;
+        return;
+      }
+      container.innerHTML = db.users.map(u => `
+        <div class="list-row">
+          <div>
+            <strong>${u.name}</strong> ${u.isPaid ? "💎" : ""}<br/>
+            <span class="muted">${u.phone} • ${u.email}</span><br/>
+            ${u.payRequested ? `<span style="color:var(--gold);">To'lov so'rovi: ${u.payNote}</span>` : ""}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:5px;">
+            <button class="btn ${u.isPaid ? "btn-danger" : "btn-success"} btn-sm" onclick="toggleUserPaid('${u.id}')">
+              ${u.isPaid ? "VIP o'chirish" : "VIP yoqish"}
+            </button>
+            <button class="btn btn-ghost btn-sm" onclick="toggleUserBlock('${u.id}')">
+              ${u.blocked ? "Blokdan chiqarish" : "Bloklash"}
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleUserPaid(userId) {
+      const u = db.users.find(x => x.id === userId);
+      if (!u) return;
+      u.isPaid = !u.isPaid;
+      if (u.isPaid) u.payRequested = false;
+      saveDB();
+      renderAdminStats();
+      renderAdminUsers();
+      initUI();
+    }
+
+    function toggleUserBlock(userId) {
+      const u = db.users.find(x => x.id === userId);
+      if (!u) return;
+      u.blocked = !u.blocked;
+      saveDB();
+      renderAdminUsers();
+      initUI();
+    }
+
+    function adminAddCar() {
+      const model = document.getElementById("admCarModel").value.trim();
+      const type = document.getElementById("admCarType").value;
+      const price = document.getElementById("admCarPrice").value.trim();
+      const seller = document.getElementById("admCarSeller").value.trim() || "VAYNK Admin";
+      if (!model || !price) {
+        alert("Model va narxni kiriting!");
+        return;
+      }
+      db.cars.unshift({
+        id: "c_" + Date.now(),
+        model,
+        type,
+        price,
+        sellerName: seller,
+        sellerPhone: "+998 90 000 00 00",
+        desc: "Admin tomonidan qo'shilgan e'lon.",
+        photo: ""
+      });
+      saveDB();
+      document.getElementById("admCarModel").value = "";
+      document.getElementById("admCarPrice").value = "";
+      renderAdminStats();
+      renderAdminCars();
+      renderCars();
+    }
+
+    function renderAdminCars() {
+      const list = document.getElementById("adminCarsList");
+      list.innerHTML = db.cars.map(c => `
+        <div class="list-row">
+          <div>
+            <strong>${c.model}</strong> (${c.type === "sale" ? "Sotuv" : "Ijara"})<br/>
+            <span class="muted">${c.price} • ${c.sellerName}</span>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteCar('${c.id}')">O'chirish</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteCar(carId) {
+      db.cars = db.cars.filter(c => c.id !== carId);
+      saveDB();
+      renderAdminStats();
+      renderAdminCars();
+      renderCars();
+    }
+
+    function saveAdminSettings() {
+      const price = document.getElementById("admPriceSetting").value.trim();
+      const pass = document.getElementById("admPassSetting").value.trim();
+      if (price) db.subPrice = price;
+      if (pass) db.adminPass = pass;
+      saveDB();
+      alert("Sozlamalar saqlandi!");
+      renderAdminStats();
+      initUI();
+    }
+
+    // Start app
+    initUI();
+  </script>
+</body>
+</html>
